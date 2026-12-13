@@ -44,8 +44,8 @@ MIN_STAKE = 0.03 * LAMPORTS
 
 # --- exits -------------------------------------------------------------------
 HARD_STOP = -0.13
-FULL_TP = 0.22
-TAKE_HALF_AT = 0.22
+FULL_TP = 0.30
+TAKE_HALF_AT = 0.30
 TRAIL_ARM = 0.15                   # peak gain that arms the trailing stop
 TRAIL_DROP = 0.10                  # exit this far below the peak price
 TIME_STOP_SLOTS = 700            # ~15 min without progress -> leave
@@ -53,8 +53,8 @@ MAX_HOLD_SLOTS = 3_000             # ~1 h hard cap
 COOLDOWN_SLOTS = 1_500
 MAX_ENTRIES_PER_MINT = 1
 
-PYRAMID_MAX_COST = 0.80 * LAMPORTS
-PYRAMID_ADD = 0.30 * LAMPORTS
+PYRAMID_MAX_COST = 0.50 * LAMPORTS
+PYRAMID_ADD = 0.15 * LAMPORTS
 PYRAMID_ADDS = 4
 PYRAMID_MIN_GAIN = 0.08
 SECONDARY_STAKE = 0.013 * LAMPORTS
@@ -261,14 +261,14 @@ class Trader:
                 continue
             c = self.coins.get(mint)
             tokens, cost = self.positions[mint]
-            if c is None or c.complete or c.price <= 0 or c.adds >= PYRAMID_ADDS:
+            if c is None or c.complete or c.price <= 0 or c.adds >= PYRAMID_ADDS or c.took_half:
                 continue
             if self.slot - c.last_add_slot < 125 or cost >= PYRAMID_MAX_COST:
                 continue
             entry_price = cost / tokens if tokens else c.price
             gain = c.price / entry_price - 1.0 if entry_price > 0 else 0.0
             _net, share, _mom, _buyers = self.features(c)
-            if gain < PYRAMID_MIN_GAIN or share < 0.72 or self.slot - c.created_slot > 1_500:
+            if gain < PYRAMID_MIN_GAIN or share < 0.72 or (c.peak_price and c.price < c.peak_price * 0.95) or self.slot - c.created_slot > 1_500:
                 continue
             stake = min(c.real * self.cap_bps // 10_000 * 95 // 100,
                         int(PYRAMID_ADD), int(PYRAMID_MAX_COST) - cost)
