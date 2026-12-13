@@ -15,8 +15,10 @@ making up at least about four fifths of all volume since creation, still
 tends to run further before it fades.  So this bot waits for that proof of
 demand, buys close to the size cap the curve allows, pyramids into the
 position while it works and the curve deepens, then manages the exit
-mechanically: bank half into a big pop, trail the rest, cut losers fast,
-and leave when flow or time says the move is over.  A small-stake secondary
+mechanically: bank half at a 30% pop and the rest right after, trail
+smaller winners, cut losers fast, and leave when flow or time says the
+move is over.  Pyramiding stops once half is banked, so a reversal cannot
+turn a banked winner into the run's biggest loss.  A small-stake secondary
 tier fills the 20-distinct-mint round-trip guardrail, and stake size
 shrinks if equity draws down, keeping the 50% drawdown guardrail far away.
 Everything is deterministic: no clock, no randomness, sorted tie-breaks.
